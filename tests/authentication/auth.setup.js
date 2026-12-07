@@ -4,11 +4,18 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const LOGIN_URL = 'https://me.sparkl.training/org/pprm/signin';
+const LOGIN_URL = process.env.BASE_URL;
+const usernameValue = process.env.SPARKL_USERNAME;
+const password = process.env.SPARKL_PASSWORD;
 
 const authFile = 'playwright/.auth/user.json';
 
 setup('Login and save authentication', async ({ page }) => {
+
+     // Step 1: Validate environment variables
+    if (!LOGIN_URL || !usernameValue || !password) {
+        throw new Error('Credentials or BASE_URL are missing');
+    }
 
     // Step 1: Open login page
     await page.goto(LOGIN_URL);
@@ -18,35 +25,17 @@ setup('Login and save authentication', async ({ page }) => {
         name: 'Username'
     });
 
-    await username.fill(process.env.SPARKL_USERNAME);
+    await username.fill(usernameValue);
 
     // Step 3: Enter four-digit PIN
-    const pin = process.env.SPARKL_PASSWORD;
-
-    if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
-        throw new Error('SPARKL_PIN must contain exactly 4 digits');
-    }
+    const pin = password;
 
     for (let i = 0; i < 4; i++) {
-
         const pinField = page.locator(`#pin-input-${i}`);
-
         await pinField.fill(pin[i]);
-
     }
 
-    // Step 4: Click Login
-    // const loginButton = page.getByRole('button', {
-    //     name: /login/i
-    // });
-
-    // await expect(loginButton).toBeEnabled({
-    //     timeout: 10000
-    // });
-
-    // await loginButton.click();
-
-    // Step 5: Verify successful login or Verify dashboard
+    // Step 4: Verify successful login or Verify dashboard
     await expect(
         page.getByText('Dashboard')
     ).toBeVisible();

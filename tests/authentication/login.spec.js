@@ -1,7 +1,9 @@
 
 import { test, expect } from '@playwright/test';
 
-const LOGIN_URL = 'https://me.sparkl.training/org/pprm/signin';
+const LOGIN_URL = process.env.BASE_URL;
+const username = process.env.SPARKL_USERNAME;
+const password = process.env.SPARKL_PASSWORD;
 
 test.describe('Sparkl Login Page Test Scenarios', () => {
 
