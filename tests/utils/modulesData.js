@@ -78,7 +78,8 @@ export async function getAllSessions(page) {
                             module_name: session.module_name,
                             module_id: session.module_id,
                             session_name: session.session_name,
-                            session_id: session.session_id
+                            session_id: session.session_id,
+                            is_expired: session.is_expired
                         }
                     });
                     
