@@ -4,7 +4,7 @@
 // - Both SSO API responses return HTTP 200.
 
 
-import { startSessionThroughSSO } from './utils/startSession.js';
+import { startSessionThroughSSO } from './utils/startAllSession.js';
 import {test} from '@playwright/test';
 
 test.setTimeout(120000); // 2 minutes
