@@ -1,24 +1,6 @@
-// import { startSessionThroughSSO } from './utils/screenshotCapture.js';
-// import { test } from '@playwright/test';
-
-// test.use({
-//     permissions: ['microphone']
-// });
-
-// test.setTimeout(120000);
-
-// test('Start session and validate initialization', async ({ page }) => {
-
-//     const results = await startSessionThroughSSO(
-//         page,
-//         'Cantilever Pinch Roll',
-//         'Know your machine'
-//     );
-
-//     console.log(results); 
-
-// });
-
+// import startSession
+// Hold Spacebar to activate push-to-talk
+// import screenshotCapture
 
 
 import { test, expect } from '@playwright/test';
@@ -50,25 +32,7 @@ test('Capture screenshots of all learning slides', async ({
     console.log(`Session opened: ${session.session_name}`);
 
 
-    // chanded from here
-    // STEP 2: Verify that the microphone prompt is visible
-    // await expect(
-    //     page.getByText(/Tap to speak/i)
-    // ).toBeVisible();
-    // to here
-
-    // new from here
-    // // STEP 2: Wait until Tap to speak becomes visible
-    // const microphonePrompt = page.getByText(/Tap to speak/i);
-
-    // await expect(microphonePrompt).toBeVisible({
-    //     timeout: 120000
-    // });
-
-    // console.log('Tap to speak is visible!');
-    // to here
-
-    // STEP 3: Hold Spacebar to activate push-to-talk
+    // STEP 2: Hold Spacebar to activate push-to-talk
     console.log('Holding Spacebar to provide voice input...');
 
     await page.keyboard.down('Space');
@@ -87,7 +51,7 @@ test('Capture screenshots of all learning slides', async ({
 
     console.log('Voice input completed.');
 
-    // STEP 4: Wait for the AI agent and learning deck
+    // STEP 3: Wait for the AI agent and learning deck
     // to finish initializing, then capture screenshots.
     const outputDir = testInfo.outputPath('screenshots');
 

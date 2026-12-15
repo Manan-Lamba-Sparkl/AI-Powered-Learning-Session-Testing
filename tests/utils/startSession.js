@@ -1,3 +1,9 @@
+// it starts a particular session through ModuleName, SessionName
+// starts a session
+// validate sso login token 
+// waits for ai agent page initialization and microphone appeareance in the beginning
+// returns selected session details
+
 
 import { getAllSessions } from './modulesData.js';
 import { expect } from '@playwright/test';
@@ -95,13 +101,6 @@ export async function startSessionThroughSSO(
 
     console.log("Button Clicked");
 
-    // Wait until the AI Tutor microphone prompt appears
-    // await page.getByText(/Tap to speak/i).waitFor({
-    //     state: 'visible',
-    //     timeout: 120000
-    // });
-
-    // console.log('Microphone option appeared');
 
     // Wait for the AI agent and page to initialize
     console.log("Waiting 15 seconds for the AI agent...");
