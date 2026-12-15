@@ -2,6 +2,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 
+import path from 'node:path';
+
 dotenv.config();
 
 export default defineConfig({
@@ -56,6 +58,18 @@ export default defineConfig({
             use: {
                 ...devices['Desktop Chrome'],
                 storageState: 'playwright/.auth/user.json',
+
+                // Allow microphone access
+                permissions: ['microphone'],
+
+                // Supply prerecorded audio to Chromium's microphone
+                launchOptions: {
+                    args: [
+                        '--use-fake-device-for-media-stream',
+                        '--use-fake-ui-for-media-stream',
+                        `--use-file-for-fake-audio-capture=${path.resolve('tests/test-data/yes please start the.wav')}`
+                    ]
+                }
             },
             dependencies: ['setup'],
         },

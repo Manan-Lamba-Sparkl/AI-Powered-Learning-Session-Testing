@@ -84,6 +84,50 @@ export async function startSessionThroughSSO(
 
     console.log(`SSO successful for ${session.session_name}`);
 
+    // Click Resume or Let's begin
+    const beginButton = page.locator('#btnEnter');
+
+    await expect(beginButton).toBeVisible();
+    await expect(beginButton).toBeEnabled();
+
+    // Click to enter the learning session
+    await beginButton.click();
+
+    console.log("Button Clicked");
+
+    // Wait until the AI Tutor microphone prompt appears
+    // await page.getByText(/Tap to speak/i).waitFor({
+    //     state: 'visible',
+    //     timeout: 120000
+    // });
+
+    // console.log('Microphone option appeared');
+
+    // Wait for the AI agent and page to initialize
+    console.log("Waiting 15 seconds for the AI agent...");
+
+    await page.waitForTimeout(15000);
+
+    console.log("5-second wait completed.");
+
+    const microphonePrompt = page.getByText(/Tap to speak/i);
+
+    await expect(microphonePrompt).toBeVisible({
+        timeout: 120000
+    });
+
+    // Wait until the UI has settled
+    await page.waitForTimeout(2000);
+
+    console.log('Microphone option appeared');
+
+    // Additional debugging
+    console.log(
+        'Microphone bounding box:',
+        await microphonePrompt.boundingBox()
+    );
+    
+
     // Return selected session details
     return {
         session_id: session.session_id,
