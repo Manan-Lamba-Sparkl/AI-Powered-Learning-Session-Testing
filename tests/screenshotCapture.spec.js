@@ -9,7 +9,7 @@ import { startSessionThroughSSO } from './utils/startSession.js';
 
 import {
     captureDeckScreenshots
-} from './utils/screenshotCapture.js';
+} from './utils/slideScreenshotCapture.js';
 
 test.use({
     storageState: 'playwright/.auth/user.json'
@@ -25,8 +25,8 @@ test('Capture screenshots of all learning slides', async ({
     // STEP 1: Open the required learning session
     const session = await startSessionThroughSSO(
         page,
-        'Cantilever Pinch Roll',
-        'Start, run and stop'
+        'EV PDU HV Layout',
+        'Power Distribution Unit'
     );
 
     console.log(`Session opened: ${session.session_name}`);

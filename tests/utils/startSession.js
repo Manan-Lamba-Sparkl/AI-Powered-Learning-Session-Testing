@@ -126,6 +126,16 @@ export async function startSessionThroughSSO(
         await microphonePrompt.boundingBox()
     );
     
+    // Wait until the UI has settled
+    await page.waitForTimeout(2000);
+
+    // Click the pause button
+    const pauseButton = page.locator('#take-break-button');
+
+    await expect(pauseButton).toBeVisible();
+    await expect(pauseButton).toBeEnabled();
+
+    await pauseButton.click();
 
     // Return selected session details
     return {
