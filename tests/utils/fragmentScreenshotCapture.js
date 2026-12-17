@@ -12,7 +12,7 @@ import { expect } from '@playwright/test';
  * @param {import('@playwright/test').Page} page
  * @param {string} outputDir - Folder where screenshots will be saved
  */
-export async function captureDeckScreenshots(page, outputDir) {
+export async function captureDeckScreenshots(page, outputDir, testInfo) {
 
     // Create the screenshots folder if it doesn't exist
     await fs.mkdir(outputDir, { recursive: true });
@@ -89,9 +89,20 @@ export async function captureDeckScreenshots(page, outputDir) {
         await fs.mkdir(slideFolder, { recursive: true });
 
         // Capture the initial state (before fragments)
+        // Store screenshot path in a variable
+        const initialScreenshotPath =
+            `${slideFolder}/fragment-0.png`;
+
+        // Save screenshot
         await page.screenshot({
-            path: `${slideFolder}/fragment-0.png`,
+            path: initialScreenshotPath,
             fullPage: true
+        });
+
+        // Attach initial screenshot to HTML report
+        await testInfo.attach(`Slide ${i} - Fragment 0`, {
+            path: initialScreenshotPath,
+            contentType: 'image/png'
         });
 
         // Navigate through every fragment
@@ -117,6 +128,12 @@ export async function captureDeckScreenshots(page, outputDir) {
             });
 
             console.log(`Saved: ${screenshotPath}`);
+
+            // Attach screenshot to Playwright HTML report
+            await testInfo.attach(`Slide ${i} - Fragment ${j}`, {
+                path: screenshotPath,
+                contentType: 'image/png'
+            });
         }
 
         // Move to next slide

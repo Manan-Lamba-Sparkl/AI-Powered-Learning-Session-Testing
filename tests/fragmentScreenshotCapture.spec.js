@@ -56,7 +56,8 @@ test('Capture screenshots of all learning slides and fragments', async ({
 
     const result = await captureDeckScreenshots(
         page,
-        outputDir
+        outputDir,
+        testInfo
     );
 
     console.log(`Total slides captured: ${result.slideCount}`);

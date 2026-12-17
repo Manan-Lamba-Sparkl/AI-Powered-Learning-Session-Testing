@@ -14,6 +14,9 @@ export default defineConfig({
     // Run independent tests in parallel
     fullyParallel: true,
 
+    // Store test artifacts such as screenshots, videos and traces
+    outputDir: './test-results',
+
     // Prevent test.only from being accidentally committed in CI
     forbidOnly: !!process.env.CI,
 
@@ -24,7 +27,12 @@ export default defineConfig({
     workers: process.env.CI ? 1 : undefined,
 
     // Generate HTML test report
-    reporter: 'html',
+    reporter: [
+        ['html', {
+            outputFolder: 'playwright-report',
+            open: 'never'
+        }]
+    ],
 
     // Common browser settings
     use: {
