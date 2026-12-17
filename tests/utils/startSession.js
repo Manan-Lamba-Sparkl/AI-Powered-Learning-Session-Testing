@@ -54,6 +54,12 @@ export async function startSessionThroughSSO(
         url.pathname === `/learn/ai-tutor/${session.session_id}`
     );
 
+    // Waiting for the supported language API response FIRST
+    const languageResponsePromise = page.waitForResponse(response =>
+        response.url().includes('/supported-language') &&
+        ['fetch', 'xhr'].includes(response.request().resourceType())
+    );
+
     // Locate session card
     const sessionCard = page
         .locator('div.relative.rounded-xl')
@@ -90,11 +96,50 @@ export async function startSessionThroughSSO(
 
     console.log(`SSO successful for ${session.session_name}`);
 
+    // Wait for the API response
+    const languageResponse = await languageResponsePromise;
+
+    // Read the response
+    const languageData = await languageResponse.json();
+
     // Click Resume or Let's begin
     const beginButton = page.locator('#btnEnter');
 
     await expect(beginButton).toBeVisible();
     await expect(beginButton).toBeEnabled();
+
+    // Select the language
+    if (languageData.data.length === 1) {
+
+        // Only one language is available.
+        // Application automatically selects it.
+
+        console.log(
+            `Only one language available: ${languageData.data[0].label}`
+        );
+
+    } else if (languageData.data.length > 1) {
+
+        // Multiple languages are available.
+        // Open the dropdown.
+
+        const languageDropdown = page.getByRole('combobox');
+
+        await languageDropdown.click();
+
+        // Select first available language
+        await page.getByRole('option', {
+            name: languageData.data[0].label,
+            exact: true
+        }).click();
+
+        console.log('First language selected.');
+
+    } else {
+
+        throw new Error('No supported languages returned by API.');
+
+    }
 
     // Click to enter the learning session
     await beginButton.click();
@@ -125,7 +170,7 @@ export async function startSessionThroughSSO(
         'Microphone bounding box:',
         await microphonePrompt.boundingBox()
     );
-    
+
     // Wait until the UI has settled
     await page.waitForTimeout(2000);
 
