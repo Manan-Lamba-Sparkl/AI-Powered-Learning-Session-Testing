@@ -33,6 +33,29 @@ export async function captureDeckScreenshots(page, outputDir) {
 
     console.log('Learning deck initialized!');
 
+    // Click the pause button
+    const pauseButton = page.locator('#take-break-button');
+    await expect(pauseButton).toBeVisible();
+    await expect(pauseButton).toBeEnabled();
+    await pauseButton.click();
+    console.log('Pause button clicked');
+
+    // Click on the screen
+    // Locate the full-screen overlay
+    const overlay = page.locator(
+        'div[class~="backdrop-blur-[0.2px]"]'
+    );
+    // Wait until it is visible
+    await expect(overlay).toBeVisible();
+    // Click the top-left area outside the action box
+    await overlay.click({
+        position: {
+            x: 50,
+            y: 50
+        }
+    });
+    console.log('Clicked outside the action box');
+
     // Get the total number of slides from the browser
     const slideCount = await page.evaluate(() => {
         return window.deck.slides.length;
@@ -97,9 +120,9 @@ export async function captureDeckScreenshots(page, outputDir) {
         }
 
         // Move to next slide
-            await page.evaluate(() => {
-                window.deck.next();
-            });
+        await page.evaluate(() => {
+            window.deck.next();
+        });
     }
 
 
@@ -110,142 +133,3 @@ export async function captureDeckScreenshots(page, outputDir) {
         outputDir
     };
 }
-
-
-
-
-
-
-// import fs from 'node:fs/promises';
-// import { expect } from '@playwright/test';
-
-// /**
-//  * Captures screenshots of every slide and every fragment.
-//  *
-//  * @param {import('@playwright/test').Page} page
-//  * @param {string} outputDir
-//  */
-// export async function captureDeckScreenshots(page, outputDir) {
-
-//     // STEP 1: Create the main screenshots folder
-//     await fs.mkdir(outputDir, { recursive: true });
-
-//     console.log('Waiting for learning deck...');
-
-//     // STEP 2: Wait until Reveal.js deck is initialized
-//     await page.waitForFunction(() => {
-
-//         return (
-//             window.deck &&
-//             typeof window.deck.slide === 'function' &&
-//             typeof window.deck.nextFragment === 'function' &&
-//             typeof window.deck.getCurrentSlide === 'function'
-//         );
-
-//     }, null, {
-//         timeout: 120000,
-//         polling: 1000
-//     });
-
-//     console.log('Learning deck initialized!');
-
-
-//     // STEP 3: Get total number of slides
-//     const slideCount = await page.evaluate(() => {
-//         return window.deck.getSlides().length;
-//     });
-
-//     expect(slideCount).toBeGreaterThan(0);
-
-//     console.log(`Total slides found: ${slideCount}`);
-
-
-//     // STEP 4: Navigate through every slide
-//     for (let i = 0; i < slideCount; i++) {
-
-//         console.log(`Capturing slide ${i + 1} of ${slideCount}`);
-
-//         // Navigate to the current slide
-//         // Reveal.js uses zero-based slide indexes
-//         await page.evaluate((slideNumber) => {
-
-//             window.deck.slide(slideNumber, 0, 0);
-
-//         }, i);
-
-//         // Wait for slide transition/rendering
-//         await page.waitForTimeout(1000);
-
-
-//         // STEP 5: Get total fragments on current slide
-//         const totalFragments = await page.evaluate(() => {
-
-//             const currentSlide = window.deck.getCurrentSlide();
-
-//             return currentSlide.querySelectorAll('.fragment').length;
-
-//         });
-
-//         console.log(
-//             `Slide ${i + 1} contains ${totalFragments} fragments`
-//         );
-
-
-//         // STEP 6: Create folder for this slide
-//         const slideFolder = `${outputDir}/slide-${i + 1}`;
-
-//         await fs.mkdir(slideFolder, { recursive: true });
-
-
-//         // STEP 7: Capture initial slide state
-//         const initialScreenshot = `${slideFolder}/fragment-0.png`;
-
-//         await page.screenshot({
-//             path: initialScreenshot,
-//             fullPage: true
-//         });
-
-//         console.log(`Saved: ${initialScreenshot}`);
-
-
-//         // STEP 8: Navigate through every fragment
-//         for (let j = 1; j <= totalFragments; j++) {
-
-//             // Reveal the next fragment
-//             const moved = await page.evaluate(() => {
-
-//                 return window.deck.nextFragment();
-
-//             });
-
-//             // Stop if no more fragments are available
-//             if (!moved) {
-//                 console.log('No more fragments available.');
-//                 break;
-//             }
-
-//             // Wait for fragment animation/rendering
-//             await page.waitForTimeout(1000);
-
-
-//             // Capture screenshot of current fragment state
-//             const screenshotPath =
-//                 `${slideFolder}/fragment-${j}.png`;
-
-//             await page.screenshot({
-//                 path: screenshotPath,
-//                 fullPage: true
-//             });
-
-//             console.log(`Saved: ${screenshotPath}`);
-//         }
-//     }
-
-
-//     console.log('All slide and fragment screenshots captured!');
-
-//     return {
-//         slideCount,
-//         outputDir
-//     };
-// }
